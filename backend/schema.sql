@@ -14,14 +14,7 @@ CREATE TABLE IF NOT EXISTS posts (
 CREATE INDEX IF NOT EXISTS posts_project_created
   ON posts (project, created_at);
 
--- счётчик для лимита: один ряд на пару (ip, час)
-CREATE TABLE IF NOT EXISTS hits (
-  ip   TEXT    NOT NULL,
-  hour INTEGER NOT NULL,
-  PRIMARY KEY (ip, hour)
-);
-
--- чистить раз в сутки (cron в wrangler.toml):
---   DELETE FROM hits WHERE hour < unixepoch()/3600 - 24;
+-- лимит считается по самим posts за последний час (см. RATE_PER_HOUR),
+-- отдельная таблица hits не нужна.
 -- спрятать спам, не удаляя:
 --   UPDATE posts SET hidden = 1 WHERE id = 42;

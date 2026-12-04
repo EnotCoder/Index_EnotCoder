@@ -1,12 +1,21 @@
+# OS / editor
 .DS_Store
 Thumbs.db
 *.swp
+*.swo
 .idea/
 .vscode/
 
 # исходные картинки галереи по 3 МБ — на сайте лежат webp в assets/pictures/
 assets/pictures/*.png
 assets/pictures/*.jpg
+
+# локальные секреты и артефакты деплоя бэкенда
 backend/.dev.vars
+backend/.admin-token
 backend/.deployed-url
 backend/node_modules/
+backend/.wrangler/
+
+# логи
+*.log

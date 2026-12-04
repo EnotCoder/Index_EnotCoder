@@ -16,30 +16,30 @@ const TEXT_MAX = 600;
 const RATE_PER_HOUR = 6;          // комментариев с одного IP в час
 const MAX_PER_PROJECT = 500;
 
-/* какой Origin отдавать в CORS: '*' или конкретный домен из ALLOWED_ORIGIN */
-let ALLOW = '*';
-
-const corsHeaders = () => ({
-  'Access-Control-Allow-Origin': ALLOW,
+/* CORS-заголовки зависят от запроса (origin может меняться), поэтому
+   ALLOW не хранится в глобале: это убирает гонку между запросами. */
+const corsHeaders = allow => ({
+  'Access-Control-Allow-Origin': allow,
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Access-Control-Max-Age': '86400',
+  'Vary': 'Origin',
 });
 
-const json = (data, status = 200) => new Response(JSON.stringify(data), {
+const json = (data, status = 200, allow = '*') => new Response(JSON.stringify(data), {
   status,
   headers: {
     'Content-Type': 'application/json; charset=utf-8',
-    ...corsHeaders(),
+    ...corsHeaders(allow),
     'Cache-Control': 'no-store',
   },
 });
 
 /* preflight: у 204 не должно быть тела, иначе fetch в браузере падает
    с «Failed to fetch» ещё до отправки POST */
-const preflight = () => new Response(null, { status: 204, headers: corsHeaders() });
+const preflight = allow => new Response(null, { status: 204, headers: corsHeaders(allow) });
 
-const fail = (error, status) => json({ error }, status);
+const fail = (error, status, allow = '*') => json({ error }, status, allow);
 
 /* ── санитайзер: убираем управляющие символы и HTML-скобки ── */
 function clean(value, max) {
@@ -68,15 +68,10 @@ async function rateLimited(db, ip) {
   return (row && row.n >= RATE_PER_HOUR) === true;
 }
 
-async function touchIp(db, ip) {
-  await db.prepare(`INSERT OR IGNORE INTO hits (ip, hour) VALUES (?1, ?2)`)
-    .bind(ip, Math.floor(Date.now() / 3600000)).run();
-}
-
 /* ── публичное чтение ── */
-async function list(request, env, url) {
+async function list(env, url, allow) {
   const project = clean(url.searchParams.get('project') || '', 40);
-  if (!slugOk(project)) return fail('bad project', 400);
+  if (!slugOk(project)) return fail('bad project', 400, allow);
 
   const { results } = await env.DB.prepare(
     `SELECT id, project, name, text, created_at AS at
@@ -86,29 +81,27 @@ async function list(request, env, url) {
       LIMIT ${MAX_PER_PROJECT}`
   ).bind(project).all();
 
-  return json({ items: results || [] });
+  return json({ items: results || [] }, 200, allow);
 }
 
 /* ── публичная запись ── */
-async function create(request, env) {
+async function create(request, env, allow) {
   let body;
   try { body = await request.json(); }
-  catch { return fail('нужен json', 400); }
+  catch { return fail('нужен json', 400, allow); }
 
   const project = clean(body.project, 40);
   const name    = clean(body.name, NAME_MAX);
   const text    = clean(body.text, TEXT_MAX);
 
-  if (!slugOk(project))   return fail('bad project', 400);
-  if (name.length < 2)    return fail('слишком короткое имя', 400);
-  if (text.length < 3)    return fail('слишком короткий комментарий', 400);
-  if (text.length > TEXT_MAX) return fail('слишком длинный комментарий', 400);
+  if (!slugOk(project))   return fail('bad project', 400, allow);
+  if (name.length < 2)    return fail('слишком короткое имя', 400, allow);
+  if (text.length < 3)    return fail('слишком короткий комментарий', 400, allow);
 
   const ip = ipOf(request);
   if (await rateLimited(env.DB, ip)) {
-    return fail('слишком много комментариев, попробуй позже', 429);
+    return fail('слишком много комментариев, попробуй позже', 429, allow);
   }
-  await touchIp(env.DB, ip);
 
   const res = await env.DB.prepare(
     `INSERT INTO posts (project, name, text, ip, created_at)
@@ -116,46 +109,39 @@ async function create(request, env) {
      RETURNING id, project, name, text, created_at AS at`
   ).bind(project, name, text, ip).first();
 
-  return json({ item: res }, 201);
+  return json({ item: res }, 201, allow);
 }
 
 /* ── удаление (модерация) ── */
-async function remove(request, env, url) {
+async function remove(request, env, url, allow) {
   const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) return fail('нет доступа', 401);
+  if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) return fail('нет доступа', 401, allow);
 
   const id = Number(url.searchParams.get('id'));
-  if (!Number.isInteger(id)) return fail('bad id', 400);
+  if (!Number.isInteger(id)) return fail('bad id', 400, allow);
 
   await env.DB.prepare(`DELETE FROM posts WHERE id = ?1`).bind(id).run();
-  return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': ALLOW } });
+  return new Response(null, { status: 204, headers: corsHeaders(allow) });
 }
 
 export default {
-  /* ежедневная подчистка счётчика (cron из wrangler.toml) */
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(
-      env.DB.prepare('DELETE FROM hits WHERE hour < unixepoch() / 3600 - 24').run()
-    );
-  },
-
   async fetch(request, env) {
-    ALLOW = env.ALLOWED_ORIGIN || '*';
-    if (request.method === 'OPTIONS') return preflight();
-    if (!env.DB) return fail('нет привязки D1 (DB)', 500);
+    const allow = env.ALLOWED_ORIGIN || '*';
+    if (request.method === 'OPTIONS') return preflight(allow);
+    if (!env.DB) return fail('нет привязки D1 (DB)', 500, allow);
 
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
     try {
-      if (path === '/comments' && request.method === 'GET')  return await list(request, env, url);
-      if (path === '/comments' && request.method === 'POST') return await create(request, env);
-      if (path === '/comments' && request.method === 'DELETE') return await remove(request, env, url);
-      if (path === '/health') return json({ ok: true, ts: Date.now() });
-      return fail('not found', 404);
+      if (path === '/comments' && request.method === 'GET')  return await list(env, url, allow);
+      if (path === '/comments' && request.method === 'POST') return await create(request, env, allow);
+      if (path === '/comments' && request.method === 'DELETE') return await remove(request, env, url, allow);
+      if (path === '/health') return json({ ok: true, ts: Date.now() }, 200, allow);
+      return fail('not found', 404, allow);
     } catch (e) {
       console.error('comments api error:', e);
-      return fail('внутренняя ошибка', 500);
+      return fail('внутренняя ошибка', 500, allow);
     }
   },
 };

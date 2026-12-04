@@ -14,7 +14,3 @@ database_id = "ВСТАВЬ_СЮДА_ID_ИЗ_WRANGLER_D1_CREATE"
 #   wrangler secret put ADMIN_TOKEN
 [vars]
 # ALLOWED_ORIGIN = "https://enotcoder.github.io"
-
-# Подчистка счётчика раз в сутки
-[triggers]
-crons = ["17 4 * * *"]

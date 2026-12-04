@@ -102,7 +102,7 @@ curl https://enotcoder-comments.<поддомен>.workers.dev/health
 
 ```
 worker.js      обработчик запросов, ~120 строк
-schema.sql     таблицы posts и hits
+schema.sql     таблица posts (лимит считается по ней же)
 deploy.sh      деплой на curl: база + схема + воркер
 wrangler.toml  конфиг для тех, кто предпочитает wrangler
 ```

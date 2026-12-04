@@ -19,7 +19,8 @@
 index.html          разметка
 assets/
   style.css         стили (~40 КБ)
-  script.js         логика и анимации (~47 КБ)
+  data.js           контент: проекты, галерея, статьи, стек
+  script.js         логика и анимации (~36 КБ)
   logo.webp         логотип, 37 КБ — основной
   logo.png          логотип, 263 КБ — запасной (браузеры без WebP)
   favicon-48.png    фавиконка 48×48, прозрачные углы
@@ -67,8 +68,10 @@ git push -u origin main
 
 ## Данные о проектах
 
-В `script.js` есть массив `SNAPSHOT` — все 10 репозиториев с описаниями,
+В `assets/data.js` есть массив `SNAPSHOT` — все репозитории с описаниями,
 написанными по README каждого проекта. Сайт работает офлайн на этих данных.
+Этот файл подключается в `index.html` перед `script.js`: контент отделён от
+логики, поэтому обновлять описания можно, не трая анимации и обработчики.
 
 При открытии страницы дополнительно делается запрос к GitHub API:
 `api.github.com/users/EnotCoder/repos`. Если он проходит — обновляются
@@ -84,13 +87,13 @@ git push -u origin main
 |---|---|
 | Тексты, разделы, порядок | `index.html` |
 | Цвета, отступы, тени | `assets/style.css`, блок `:root` |
-| Описания проектов, фильтры | `assets/script.js`, `SNAPSHOT` |
-| Бегущая строка со стеком | `assets/script.js`, `TECH_MARQUEE` |
+| Описания проектов, фильтры | `assets/data.js`, `SNAPSHOT` |
+| Бегущая строка со стеком | `assets/data.js`, `TECH_MARQUEE` |
 | Строки в терминале | `index.html`, блок `.term` |
 | Логотип | `assets/logo.webp` + `assets/logo.png` |
 | Скрин и иконка проекта | `assets/shots/*.webp` + `assets/picons/*.webp` |
-| Картины в галерее | `assets/pictures/*.webp` + `script.js`, `GALLERY` |
-| Подписи под картинами | `assets/script.js`, `GALLERY` |
+| Картины в галерее | `assets/pictures/*.webp` + `assets/data.js`, `GALLERY` |
+| Подписи под картинами | `assets/data.js`, `GALLERY` |
 | Адрес бэкенда комментариев | `assets/comments.js`, `CONFIG.api` |
 
 ## Скрины и иконки проектов
@@ -114,7 +117,7 @@ icon: 'cys',      // файл assets/picons/cys.webp — иконка слева
 
 ## Галерея
 
-Работы описаны в `script.js`, массив `GALLERY`:
+Работы описаны в `assets/data.js`, массив `GALLERY`:
 
 ```js
 {
