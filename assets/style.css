@@ -1799,6 +1799,25 @@ body.has-cursor .cursor-glow{ opacity:1; }
   .footer-links{ justify-content:center; }
   /* свечение фоновой карточки — уже, чтобы не вылезало за вьюпорт */
   .about-card-glow{ inset:-7%; }
+  /* карточки в одну колонку: кнопки действий лучше переносить в сетку */
+  .card-foot{ flex-direction:column; align-items:stretch; gap:12px; }
+  .card-actions{
+    width:100%;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .card-actions .btn{
+    flex:1 1 140px;
+    min-width:0;
+    justify-content:center;
+  }
+  .card-actions .icon-btn{
+    flex:0 0 44px;
+    width:44px;
+    min-width:44px;
+    min-height:40px;
+  }
 }
 
 @media (max-width:560px){
@@ -1814,8 +1833,25 @@ body.has-cursor .cursor-glow{ opacity:1; }
   .card-head{ flex-direction:column; gap:9px; }
   .card-stats{ padding-top:0; }
   .card-foot{ flex-direction:column; align-items:stretch; gap:12px; }
-  .card-actions .btn{ flex:1; }
-  .icon-btn{ width:42px; }
+  .card-actions{
+    width:100%;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .card-actions .btn{
+    flex:1 1 calc(50% - 4px);
+    min-width:0;
+    justify-content:center;
+    --btn-px:10px;
+    font-size:12.5px;
+  }
+  .card-actions .icon-btn{
+    flex:1 1 calc(50% - 4px);
+    width:auto;
+    min-width:0;
+    min-height:40px;
+  }
   .card-shot::after{
     background:linear-gradient(180deg,
                rgba(5,6,15,.90) 0%, rgba(5,6,15,.86) 45%,
