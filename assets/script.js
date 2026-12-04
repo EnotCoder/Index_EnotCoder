@@ -190,6 +190,57 @@ const GALLERY = [
   },
 ];
 
+const HABR = [
+  {
+    title: 'CYS: маленький магазин на собственном движке',
+    url: 'https://habr.com/ru/articles/1113462/',
+    date: '2026-11-28',
+    img: 'https://habrastorage.org/extt/22/8c/95/228c9504a437efb0fbcc4166d321e8ce.png',
+    desc: 'Как простая идея для игры превратилась в проект на 10 000 строк кода: неудача в первой попытке, успех во второй и полгода разработки.',
+    tags: ['Rust', 'Lua', 'gamedev'],
+  },
+  {
+    title: 'Blockbench: не всё же моделить в Blender',
+    url: 'https://habr.com/ru/articles/1111898/',
+    date: '2026-11-24',
+    img: 'https://habrastorage.org/extt/21/1a/a4/211aa4d843c6e59dd76c09b3fe889258.png',
+    desc: 'Как Blockbench помогает создавать лоу-поли модели с пиксельными текстурами, в том числе в стиле Minecraft, и почему это удобно.',
+    tags: ['3D-графика', 'Blockbench', '3D'],
+  },
+  {
+    title: 'Lua: недооценённый гений среди языков',
+    url: 'https://habr.com/ru/articles/1110484/',
+    date: '2026-11-20',
+    img: 'https://habrastorage.org/extt/9c/45/51/9c45516497360210dbf0ac816f8c5183.png',
+    desc: 'Разбираю Lua как скриптовый язык для встраивания и самостоятельных программ: сильные стороны, ограничения и место среди других языков.',
+    tags: ['Lua', 'Rust', 'Python'],
+  },
+  {
+    title: 'Мой набор программ: собираю полезный софт в репозитории ltm_list',
+    url: 'https://habr.com/ru/articles/1109650/',
+    date: '2026-11-19',
+    img: 'https://habrastorage.org/extt/70/e7/af/70e7af35e2f421c824ded0b73ebfcf61.png',
+    desc: 'Рассказываю про свой набор полезных программ на Python и Lua, собранных в репозитории ltm_list: что там есть и чем это может быть полезно.',
+    tags: ['Python', 'Lua', 'Linux'],
+  },
+  {
+    title: 'Создал свой графический редактор из кода и палок (Pixesh)',
+    url: 'https://habr.com/ru/articles/1108496/',
+    date: '2026-11-16',
+    img: 'https://habrastorage.org/extt/19/76/c5/1976c5b8323a78d2ce258b8b334443cc.png',
+    desc: 'Как шуточный промпт про простой редактор пиксель-арта на Rust превратился в Pixesh — один из моих самых масштабных проектов за четыре месяца разработки.',
+    tags: ['Rust', 'Pixesh', 'pixel-art'],
+  },
+  {
+    title: 'Как я написал библиотеку для игр на Rust, а затем — 3D-движок для неё',
+    url: 'https://habr.com/ru/articles/1107840/',
+    date: '2026-11-14',
+    img: 'https://habrastorage.org/extt/99/0a/34/990a348bd8d1917d5c939b60b9ddd861.png',
+    desc: 'История о том, как я пришёл к созданию собственной библиотеки для игр на Rust, а затем написал 3D-движок для неё.',
+    tags: ['Rust', '3D-графика', 'Frglib'],
+  },
+];
+
 const TECH_MARQUEE = [
   'Rust', 'wgpu', 'Bevy', 'winit', 'specs', 'egui', 'mlua', 'Lua',
   'Godot', 'GDScript', 'C++', 'OpenGL', 'GLM', 'SCons', 'Python', 'yt-dlp',
@@ -1417,6 +1468,51 @@ function updateStats() {
   } else {
     $$('.shot', grid).forEach(s => s.classList.add('in'));
   }
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   22. СТАТЬИ ХАБРА
+   ═══════════════════════════════════════════════════════════ */
+(function articles() {
+  const grid = $('#articlesGrid');
+  if (!grid || !HABR.length) return;
+
+  grid.innerHTML = HABR.map(a => `
+    <article class="article-card" data-reveal>
+      <a class="article-cover" href="${esc(a.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="${esc(a.img)}" alt="" loading="lazy" decoding="async">
+      </a>
+      <div class="article-body">
+        <div class="article-meta">
+          <time datetime="${esc(a.date)}">${shortDate(a.date)}</time>
+          <span class="article-src">Habr</span>
+        </div>
+        <h3 class="article-title">
+          <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>
+        </h3>
+        <p class="article-desc">${esc(a.desc)}</p>
+        <div class="article-foot">
+          <div class="article-tags">${(a.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+          <a class="article-link" href="${esc(a.url)}" target="_blank" rel="noopener" aria-label="Читать «${esc(a.title)}» на Хабре">
+            ${ICON_EXT}
+          </a>
+        </div>
+      </div>
+    </article>`).join('');
+
+  const cards = $$('.article-card', grid);
+  if (!('IntersectionObserver' in window) || reduceMotion) {
+    cards.forEach(c => c.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver((entries, obs) => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('in');
+      obs.unobserve(en.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  cards.forEach(c => io.observe(c));
 })();
 
 /* ═══════════════════════════════════════════════════════════
