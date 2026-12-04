@@ -68,6 +68,11 @@ const SNAPSHOT = [
     desc: '2D-песочница про свой магазин на Rust + wgpu: укладываешь полы, стены и декор, закупаешь стеллажи, обслуживаешь NPC-покупателей и следишь, чтобы бизнес не разорился. ECS на specs, балансировка на Lua.',
     tags: ['wgpu', 'specs', 'winit', 'mlua', 'sandbox'],
     shot: 'cys', icon: 'cys',
+    downloads: [
+      { label: 'Windows', url: 'https://github.com/EnotCoder/CYS/releases/download/0.1.2/CYS-0.1.3-setup.exe', kind: 'windows' },
+      { label: 'Android', url: 'https://github.com/EnotCoder/CYS/releases/download/0.1.2/CYS-0.1.3.apk', kind: 'android' },
+      { label: 'Linux',   url: 'https://github.com/EnotCoder/CYS/releases/download/0.1.2/cys-0.1.3-linux-x86_64.tar.gz', kind: 'linux' },
+    ],
   },
   {
     name: 'pixesh', full: null,
@@ -76,6 +81,10 @@ const SNAPSHOT = [
     desc: 'Минималистичный редактор пиксель-арта на Rust + egui: 17 эффектов с live-превью, слои, анимация кадров, трансформация выделения, настраиваемый интерфейс с перетаскиванием панелей, история undo/redo до 50 шагов и экспорт PNG.',
     tags: ['egui', 'tool', 'editor', 'effects', 'animation'],
     shot: 'pixesh', icon: 'pixesh',
+    downloads: [
+      { label: 'Windows', url: 'https://github.com/EnotCoder/pixesh/releases/download/0.2.3/pixesh-0.1.0-setup.exe', kind: 'windows' },
+      { label: 'Linux',   url: 'https://github.com/EnotCoder/pixesh/releases/download/0.2.3/Pixesh-0.1.0-x86_64.AppImage', kind: 'linux' },
+    ],
   },
   {
     name: 'FRGlib', full: 'Rust lib',
@@ -139,6 +148,9 @@ const SNAPSHOT = [
     desc: 'Набор CLI-утилит для повседневных задач. dvi качает видео и картинки с YouTube, VK, TikTok, Instagram и 1800+ площадок прямо в ~/Videos, dins рекурсивно ищет файл по имени. Ставится одним install.sh.',
     tags: ['cli', 'python', 'yt-dlp', 'scripts'],
     shot: 'ltm_list', icon: 'ltm_list',
+    downloads: [
+      { label: 'Скачать', url: 'https://github.com/EnotCoder/ltm_list/releases/download/1.1/ltm_list.zip', kind: 'archive' },
+    ],
   },
   {
     name: 'Flappy-GL', full: null,
@@ -739,6 +751,7 @@ const ICON_STAR = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="
 const ICON_FORK = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M5 3.25a1.75 1.75 0 1 0-2.5 1.58v1.5a2.75 2.75 0 0 0 2.75 2.75h.5v1.92a1.75 1.75 0 1 0 1.5 0V9.08h.5A2.75 2.75 0 0 0 11 6.33v-1.5a1.75 1.75 0 1 0-1.5 0v1.5c0 .69-.56 1.25-1.25 1.25h-2.5C5.56 7.58 5 7.02 5 6.33v-1.5c.57-.29.95-.86.95-1.53 0-.9-.66-1.64-1.5-1.8z" opacity=".85"/></svg>';
 const ICON_COPY = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13 5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 const ICON_EXT  = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M7 13 13 7M8 7h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_DL   = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 14.5v1A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function cardHTML(p, index) {
   const color = langColor(p.lang);
@@ -788,6 +801,11 @@ function cardHTML(p, index) {
           <div class="card-tags">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
 
           <div class="card-actions">
+            ${(p.downloads || []).map(d => `
+            <a class="btn btn-primary btn-dl" href="${esc(d.url)}" target="_blank" rel="noopener"
+               aria-label="Скачать ${esc(p.name)}: ${esc(d.label)}" title="Скачать ${esc(d.label)}">
+              ${ICON_DL} ${esc(d.label)}
+            </a>`).join('')}
             <a class="btn btn-outline" href="${esc(p.url)}" target="_blank" rel="noopener">
               ${ICON_EXT} На GitHub
             </a>
@@ -1175,6 +1193,7 @@ async function loadFromGitHub() {
         // скрин и иконка живут только в курируемом снимке
         shot: c ? c.shot : null,
         icon: c ? c.icon : null,
+        downloads: c ? c.downloads : null,
         stars: r.stargazers_count,
         forks: r.forks_count,
         license: r.license ? r.license.spdx_id : null,

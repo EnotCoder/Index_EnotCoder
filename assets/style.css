@@ -1469,8 +1469,9 @@ body.has-cursor .cursor-glow{ opacity:1; }
 .card-stats .hot{ color:#fbbf24; }
 .card-stats .dot-sep{ width:3px; height:3px; border-radius:50%; background:currentColor; opacity:.5; }
 
-.card-actions{ display:flex; gap:8px; flex:0 0 auto; }
+.card-actions{ display:flex; gap:8px; flex:0 0 auto; flex-wrap:wrap; justify-content:flex-end; }
 .card-actions .btn{ --btn-py:8px; --btn-px:13px; font-size:13px; }
+.card-actions .btn-dl{ white-space:nowrap; }
 .icon-btn{
   width:38px;
   flex-shrink:0;
