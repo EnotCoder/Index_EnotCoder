@@ -48,9 +48,9 @@ const SNAPSHOT = [
     tags: ['wgpu', 'specs', 'winit', 'mlua', 'sandbox'],
     shot: 'cys', icon: 'cys',
     downloads: [
-      { label: 'Windows', url: 'https://github.com/EnotCoder/CYS/releases/download/0.1.2/CYS-0.1.3-setup.exe', kind: 'windows' },
-      { label: 'Android', url: 'https://github.com/EnotCoder/CYS/releases/download/0.1.2/CYS-0.1.3.apk', kind: 'android' },
-      { label: 'Linux',   url: 'https://github.com/EnotCoder/CYS/releases/download/0.1.2/cys-0.1.3-linux-x86_64.tar.gz', kind: 'linux' },
+      { label: 'Windows', url: 'https://github.com/EnotCoder/CYS/releases/download/0.2.2/cys-0.1.3-windows-x86_64.zip', kind: 'windows' },
+      { label: 'Android', url: 'https://github.com/EnotCoder/CYS/releases/download/0.2.2/cys-0.1.3.apk', kind: 'android' },
+      { label: 'Linux',   url: 'https://github.com/EnotCoder/CYS/releases/download/0.2.2/cys-0.1.3-linux-x86_64.zip', kind: 'linux' },
     ],
   },
   {
@@ -61,8 +61,8 @@ const SNAPSHOT = [
     tags: ['egui', 'tool', 'editor', 'effects', 'animation'],
     shot: 'pixesh', icon: 'pixesh',
     downloads: [
-      { label: 'Windows', url: 'https://github.com/EnotCoder/pixesh/releases/download/0.2.3/pixesh-0.1.0-setup.exe', kind: 'windows' },
-      { label: 'Linux',   url: 'https://github.com/EnotCoder/pixesh/releases/download/0.2.3/Pixesh-0.1.0-x86_64.AppImage', kind: 'linux' },
+      { label: 'Windows', url: 'https://github.com/EnotCoder/pixesh/releases/download/0.2.4/pixesh-0.1.0-setup.exe', kind: 'windows' },
+      { label: 'Linux',   url: 'https://github.com/EnotCoder/pixesh/releases/download/0.2.4/Pixesh-0.1.0-x86_64.AppImage', kind: 'linux' },
     ],
   },
   {
@@ -128,7 +128,7 @@ const SNAPSHOT = [
     tags: ['cli', 'python', 'yt-dlp', 'scripts'],
     shot: 'ltm_list', icon: 'ltm_list',
     downloads: [
-      { label: 'Скачать', url: 'https://github.com/EnotCoder/ltm_list/releases/download/1.1/ltm_list.zip', kind: 'archive' },
+      { label: 'Скачать', url: 'https://github.com/EnotCoder/ltm_list/releases/download/1.2/ltm_list.zip', kind: 'archive' },
     ],
   },
   {
@@ -169,6 +169,14 @@ const GALLERY = [
 ];
 
 const HABR = [
+  {
+    title: 'Как я собрал 3D-сцену из любимого хоррора в Blender: ошибки, материалы и свет',
+    url: 'https://habr.com/ru/articles/1116252/',
+    date: '2026-12-05',
+    img: 'https://habrastorage.org/extt/21/96/d4/2196d486a95f1077b4082c4d0a5650f3.png',
+    desc: 'Как из одного кубика в Blender собрать жуткую 3D-сцену по мотивам Little Nightmares: ошибки, материалы, свет и выводы по ходу работы.',
+    tags: ['3D-графика', 'Blender', 'Python', '3D'],
+  },
   {
     title: 'CYS: маленький магазин на собственном движке',
     url: 'https://habr.com/ru/articles/1113462/',
