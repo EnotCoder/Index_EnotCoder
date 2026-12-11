@@ -43,14 +43,14 @@ const SNAPSHOT = [
   {
     name: 'CYS', full: 'Create your Shop',
     lang: 'Rust', short: 'rs', bucket: 'Rust',
-    stars: 2, forks: 0, license: 'GPL-3.0', pushed: '2026-09-25', beta: true,
+    stars: 3, forks: 0, license: 'GPL-3.0', pushed: '2026-12-11', beta: true,
     desc: '2D-песочница про свой магазин на Rust + wgpu: укладываешь полы, стены и декор, закупаешь стеллажи, обслуживаешь NPC-покупателей и следишь, чтобы бизнес не разорился. ECS на specs, балансировка на Lua.',
     tags: ['wgpu', 'specs', 'winit', 'mlua', 'sandbox'],
     shot: 'cys', icon: 'cys',
     downloads: [
-      { label: 'Windows', url: 'https://github.com/EnotCoder/CYS/releases/download/0.2.2/cys-0.1.3-windows-x86_64.zip', kind: 'windows' },
-      { label: 'Android', url: 'https://github.com/EnotCoder/CYS/releases/download/0.2.2/cys-0.1.3.apk', kind: 'android' },
-      { label: 'Linux',   url: 'https://github.com/EnotCoder/CYS/releases/download/0.2.2/cys-0.1.3-linux-x86_64.zip', kind: 'linux' },
+      { label: 'Windows', url: 'https://github.com/EnotCoder/CYS/releases/download/0.2.4/CYS-0.1.3-setup.exe', kind: 'windows' },
+      { label: 'Android', url: 'https://github.com/EnotCoder/CYS/releases/download/0.2.4/CYS-0.1.3.apk', kind: 'android' },
+      { label: 'Linux',   url: 'https://github.com/EnotCoder/CYS/releases/download/0.2.4/CYS-0.1.3-x86_64.AppImage', kind: 'linux' },
     ],
   },
   {
@@ -169,6 +169,14 @@ const GALLERY = [
 ];
 
 const HABR = [
+  {
+    title: 'Как связать Rust с Lua с помощью mlua',
+    url: 'https://habr.com/ru/articles/1117498/',
+    date: '2026-12-08',
+    img: 'https://habrastorage.org/extt/ae/d2/97/aed2978cff102bc6b2193ff28fbf2191.png',
+    desc: 'Как добавить Lua-логику в проект на Rust: разбираем mlua, зачем встраивать скрипты, как изолировать окружение и менять поведение игры без пересборки.',
+    tags: ['Rust', 'Lua', 'mlua'],
+  },
   {
     title: 'Как я собрал 3D-сцену из любимого хоррора в Blender: ошибки, материалы и свет',
     url: 'https://habr.com/ru/articles/1116252/',
